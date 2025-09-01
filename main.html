@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste do Espectro Político</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f5f5f5;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .question {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .options button {
+      margin: 5px;
+      padding: 8px 12px;
+      border: 1px solid #888;
+      border-radius: 6px;
+      background: #eee;
+      cursor: pointer;
+    }
+    .options button.selected {
+      background: #4caf50;
+      color: white;
+      font-weight: bold;
+    }
+    .results {
+      background: #fff;
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+  <h1>🗳️ Teste do Espectro Político</h1>
+  <div id="quiz"></div>
+  <button id="submit" style="margin-top:20px; padding:10px 20px;">Ver Resultados</button>
+  <div id="results"></div>
+
+  <script>
+    const questions = [
+      { text: "O Estado deve ter poder forte para impor disciplina e estabilidade.", axis: "autoridade" },
+      { text: "Tradições sociais e culturais devem ser respeitadas, mesmo que limitem mudanças rápidas.", axis: "autoridade" },
+      { text: "A autoridade é essencial para manter a coesão da sociedade.", axis: "autoridade" },
+
+      { text: "O progresso deve estar acima da tradição, mesmo que isso implique abandonar costumes antigos.", axis: "liberdade" },
+      { text: "A liberdade individual deve ser prioridade, mesmo que o Estado perca algum controlo.", axis: "liberdade" },
+      { text: "A inovação tecnológica e social é mais importante do que preservar o status quo.", axis: "liberdade" },
+
+      { text: "O Estado deve reduzir desigualdades económicas através de políticas públicas.", axis: "justica" },
+      { text: "Todos devem ter acesso igual à educação, saúde e oportunidades, independentemente da origem.", axis: "justica" },
+      { text: "Grandes fortunas devem ser mais taxadas para beneficiar a maioria.", axis: "justica" },
+
+      { text: "A ambição é uma virtude essencial para líderes políticos.", axis: "ambicao" },
+      { text: "Um líder forte e visionário pode transformar mais um país do que um parlamento lento.", axis: "ambicao" },
+      { text: "Prefiro um governante ambicioso, mesmo arriscando polémicas, a um governante passivo.", axis: "ambicao" },
+
+      { text: "O povo deve ser sempre a fonte suprema do poder político.", axis: "democracia" },
+      { text: "A democracia, mesmo imperfeita, é melhor do que qualquer regime autoritário.", axis: "democracia" },
+      { text: "A representação parlamentar é essencial para equilibrar interesses diversos da sociedade.", axis: "democracia" },
+    ];
+
+    const axes = {
+      autoridade: "Autoridade e Ordem",
+      liberdade: "Liberdade e Progresso",
+      justica: "Justiça Social e Igualdade",
+      ambicao: "Ambição e Liderança",
+      democracia: "Democracia e Representação"
+    };
+
+    const quizDiv = document.getElementById("quiz");
+    const resultsDiv = document.getElementById("results");
+    const submitBtn = document.getElementById("submit");
+    let answers = {};
+
+    // Criar perguntas
+    questions.forEach((q, index) => {
+      const qDiv = document.createElement("div");
+      qDiv.className = "question";
+      qDiv.innerHTML = `<p>${index + 1}. ${q.text}</p>`;
+      const optionsDiv = document.createElement("div");
+      optionsDiv.className = "options";
+
+      [1, 2, 3, 4, 5].forEach(val => {
+        const btn = document.createElement("button");
+        btn.textContent = val;
+        btn.onclick = () => {
+          answers[index] = val;
+          [...optionsDiv.children].forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+        };
+        optionsDiv.appendChild(btn);
+      });
+
+      qDiv.appendChild(optionsDiv);
+      quizDiv.appendChild(qDiv);
+    });
+
+    // Calcular resultados
+    submitBtn.onclick = () => {
+      let scores = { autoridade: 0, liberdade: 0, justica: 0, ambicao: 0, democracia: 0 };
+      questions.forEach((q, i) => {
+        scores[q.axis] += parseInt(answers[i] || 0);
+      });
+
+      let analysis = [];
+      if (scores.autoridade > 10) analysis.push("Tendência conservadora/autoritarista");
+      if (scores.liberdade > 10) analysis.push("Tendência liberal/progressista");
+      if (scores.justica > 10) analysis.push("Tendência social-democrata/igualitarista");
+      if (scores.ambicao > 10) analysis.push("Tendência reformista com foco em liderança forte");
+      if (scores.democracia > 10) analysis.push("Tendência democrática/participativa");
+      if (analysis.length === 0) analysis.push("Espectro equilibrado, sem destaque claro.");
+
+      resultsDiv.innerHTML = `
+        <div class="results">
+          <h2>📊 Resultados</h2>
+          ${Object.entries(scores).map(([axis, score]) =>
+            `<p><strong>${axes[axis]}:</strong> ${score} pontos</p>`
+          ).join("")}
+          <p><strong>Análise:</strong> ${analysis.join(" | ")}</p>
+        </div>
+      `;
+    };
+  </script>
+</body>
+</html>
